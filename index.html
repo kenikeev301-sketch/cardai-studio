@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#00b894">
+<title>Yazio Free</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f8;--card:#ffffff;--primary:#00b894;--blue:#0984e3;--red:#ff7675;--text:#2d3436;--muted:#636e72;--border:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Nunito',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#dfe6e9;color:var(--text);display:flex;justify-content:center;min-height:100vh}
+.phone-frame{width:100%;max-width:440px;background:var(--bg);min-height:100vh;position:relative;padding-bottom:90px;box-shadow:0 0 40px rgba(0,0,0,0.12);overflow-x:hidden}
+.header-wave{background:linear-gradient(135deg,#00b894 0%,#00cec9 100%);color:#fff;padding:22px 20px 55px;border-bottom-left-radius:32px;border-bottom-right-radius:32px}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.header-top h1{font-size:1.45rem;font-weight:900}
+.streak-pill{background:rgba(255,255,255,0.22);padding:6px 14px;border-radius:20px;font-weight:800;font-size:0.85rem;cursor:pointer}
+.summary-row{display:flex;justify-content:space-around;align-items:center;text-align:center}
+.stat-col b{display:block;font-size:1.25rem;font-weight:800}
+.stat-col span{font-size:0.75rem;opacity:0.9;font-weight:600}
+.ring-wrap{position:relative;width:130px;height:130px}
+svg.ring-svg{transform:rotate(-90deg);width:130px;height:130px}
+circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring-bg{stroke:rgba(255,255,255,0.25)}
+.ring-fg{stroke:#ffffff;stroke-dasharray:339;stroke-dashoffset:339;transition:stroke-dashoffset 0.8s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center b{font-size:1.55rem;font-weight:900}
+.ring-center span{font-size:0.72rem;font-weight:700}
+.content{padding:0 16px;margin-top:-32px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,0.04)}
+.macros-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.macro-box span{font-size:0.78rem;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+.m-bar{height:7px;background:#edf2f7;border-radius:10px;overflow:hidden;margin-bottom:6px}
+.m-fill{height:100%;width:0%;border-radius:10px;transition:width 0.7s ease}
+.macro-box b{font-size:0.82rem;font-weight:800}
+.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.water-grid{display:flex;justify-content:space-between;gap:6px}
+.drop{flex:1;height:42px;border-radius:12px;background:#e0f7fa;color:#00acc1;display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer}
+.drop.active{background:linear-gradient(180deg,#00cec9,#0984e3);color:#fff}
+.meal-card{background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.meal-head{display:flex;justify-content:space-between;align-items:center}
+.meal-left{display:flex;align-items:center;gap:12px}
+.meal-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:#f1f8f6}
+.meal-info b{display:block;font-size:1rem;font-weight:800}
+.meal-info span{font-size:0.78rem;color:var(--muted);font-weight:600}
+.plus-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:1.4rem;font-weight:800;cursor:pointer}
+.meal-items{margin-top:10px;border-top:1px solid #f1f5f9;padding-top:8px;display:none}
+.meal-items.has-items{display:block}
+.food-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:0.85rem}
+.food-row small{color:var(--muted);display:block;font-size:0.74rem}
+.del-x{background:none;border:none;color:#b2bec3;font-weight:800;cursor:pointer;padding:4px 8px}
+.screen{display:none}
+.screen.active{display:block}
+.nav{position:fixed;bottom:0;width:100%;max-width:440px;height:74px;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:40}
+.nav-btn{background:none;border:none;color:#b2bec3;font-size:0.72rem;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.nav-btn.active{color:var(--primary)}
+.nav-btn span{font-size:1.35rem}
+.scan-fab{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#00b894,#00cec9);color:#fff;border:none;font-size:1.5rem;margin-top:-24px;cursor:pointer}
+.btn-main{width:100%;padding:13px;border:none;border-radius:16px;background:var(--primary);color:#fff;font-size:0.95rem;font-weight:800;cursor:pointer}
+.btn-sec{width:100%;padding:12px;border:none;border-radius:16px;background:#edf2f7;color:var(--text);font-size:0.9rem;font-weight:700;cursor:pointer;margin-top:8px}
+input,select{width:100%;padding:12px 14px;border-radius:14px;border:2px solid #edf2f7;background:#f8fafc;color:var(--text);font-size:0.92rem;font-weight:600;outline:none;margin-bottom:10px}
+label{display:block;font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+.modal{display:none;position:fixed;inset:0;background:rgba(45,52,54,0.65);z-index:100;padding:18px;align-items:center;justify-content:center}
+.modal-box{width:100%;max-width:400px;background:#fff;border-radius:26px;padding:22px}
+#scan-area{display:none;position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--primary);margin-bottom:12px}
+.search-wrap{position:relative}
+.dropdown-list{position:static;border:none;background:#f8fafc;border-radius:16px;max-height:190px;overflow-y:auto;margin-bottom:12px;padding:4px;display:none}
+.dropdown-item{padding:11px 14px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:0.88rem}
+.modal{backdrop-filter:blur(6px);transition:opacity 0.25s ease}
+.modal-box{box-shadow:0 20px 50px rgba(0,0,0,0.22);max-height:90vh;overflow-y:auto}
+.meal-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.m-pill{padding:8px 4px;border-radius:12px;border:2px solid #edf2f7;background:#f8fafc;font-size:0.75rem;font-weight:800;color:var(--muted);cursor:pointer;text-align:center;transition:0.2s}
+.m-pill.active{border-color:var(--primary);background:#e6f8f4;color:var(--primary)}
+#scan-area{position:relative;border-radius:20px;overflow:hidden;border:none;box-shadow:0 8px 25px rgba(0,184,148,0.25);background:#000}
+.scan-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.scan-frame{width:76%;height:110px;border:2px solid rgba(255,255,255,0.85);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,0.45);position:relative;overflow:hidden}
+.scan-laser{position:absolute;left:0;right:0;height:2px;background:#00cec9;box-shadow:0 0 10px #00cec9;animation:scanMove 2s infinite ease-in-out}
+.scan-hint{color:#fff;font-size:0.75rem;font-weight:700;margin-top:10px;background:rgba(0,0,0,0.55);padding:4px 12px;border-radius:20px}
+@keyframes scanMove{0%,100%{top:10%}50%{top:88%}}
+.scan-btn-pretty{width:100%;padding:13px;border-radius:16px;border:2px dashed #00b894;background:linear-gradient(135deg,#f1fcf9,#e6f8f4);color:#00997a;font-size:0.92rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-bottom:12px;transition:0.2s}
+.scan-btn-pretty:active{transform:scale(0.98)}
+.dropdown-list{border:none;box-shadow:0 12px 30px rgba(0,0,0,0.12);border-radius:18px;margin-top:4px;padding:4px}
+.dropdown-item{border-radius:12px;border-bottom:none;margin-bottom:2px;padding:10px 12px;transition:0.15s}
+.dropdown-item:hover,.dropdown-item:active{background:#f1f8f6}
+.dd-left b{display:block;font-size:0.88rem;color:var(--text)}
+.dd-macros{font-size:0.72rem;color:var(--muted);font-weight:700;margin-top:2px}
+.dd-kcal{background:#e6f8f4;color:#00997a;padding:4px 10px;border-radius:10px;font-weight:800;font-size:0.8rem;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="screen active" id="tab-diary">
+    <div class="header-wave">
+      <div class="header-top"><h1>Yazio Free</h1><div class="streak-pill" onclick="addBurned()">🔥 +<span id="burned-top">0</span> ккал</div></div>
+      <div class="summary-row">
+        <div class="stat-col"><b id="eaten-val">0</b><span>Съедено</span></div>
+        <div class="ring-wrap">
+          <svg class="ring-svg"><circle class="ring-bg" cx="65" cy="65" r="54"/><circle class="ring-fg" id="kcal-ring" cx="65" cy="65" r="54"/></svg>
+          <div class="ring-center"><b id="left-val">2000</b><span>Осталось</span></div>
+        </div>
+        <div class="stat-col"><b id="burned-val">0</b><span>Сожжено</span></div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="macros-row">
+          <div class="macro-box"><span>Углеводы</span><div class="m-bar"><div class="m-fill" id="bar-c" style="background:#00b894"></div></div><b id="txt-c">0 / 250 г</b></div>
+          <div class="macro-box"><span>Белки</span><div class="m-bar"><div class="m-fill" id="bar-p" style="background:#0984e3"></div></div><b id="txt-p">0 / 100 г</b></div>
+          <div class="macro-box"><span>Жиры</span><div class="m-bar"><div class="m-fill" id="bar-f" style="background:#fdcb6e"></div></div><b id="txt-f">0 / 67 г</b></div>
+        </div>
+      </div>
+      <div id="meals-container"></div>
+    </div>
+  </div>
+  <div id="extra-screens"></div>
+</div>
+<script>
+  const extraHTML = `
+  <div class="screen" id="tab-fasting">
+    <div class="header-wave" style="padding-bottom:30px"><div class="header-top"><h1>Голодание 16:8</h1></div><p style="font-size:0.88rem">Интервальное голодание помогает контролировать аппетит.</p></div>
+    <div class="content" style="margin-top:15px">
+      <div class="card" style="text-align:center;padding:28px 18px">
+        <div style="font-size:0.85rem;font-weight:800;color:#00b894" id="fast-status">ОКНО ПИТАНИЯ</div>
+        <div style="font-size:2.4rem;font-weight:900;margin:10px 0" id="fast-timer">16:00:00</div>
+        <button class="btn-main" id="fast-btn" onclick="toggleFast()">Начать голодание</button>
+      </div>
+    </div>
+  </div>
+  <div class="screen" id="tab-cycle">
+    <div class="header-wave" style="background:linear-gradient(135deg,#fd79a8,#e84393);padding-bottom:30px"><div class="header-top"><h1>Женский календарь</h1></div><p style="font-size:0.88rem">Учёт цикла и колебаний аппетита.</p></div>
+    <div class="content" style="margin-top:15px">
+      <div class="card">
+        <label>Первый день последних месячных</label><input type="date" id="c-start">
+        <label>Длина цикла (дней)</label><input type="number" id="c-len" value="28">
+        <button class="btn-main" style="background:#e84393" onclick="saveCycle()">Рассчитать фазу</button>
+      </div>
+      <div class="card" id="cycle-res" style="display:none"><b id="c-phase" style="color:#e84393;font-size:1.1rem"></b><p id="c-advice" style="font-size:0.85rem;margin-top:8px;color:#636e72"></p></div>
+    </div>
+  </div>
+  <div class="screen" id="tab-profile">
+    <div class="header-wave" style="padding-bottom:30px"><div class="header-top"><h1>Профиль и Цель</h1></div></div>
+    <div class="content" style="margin-top:15px">
+      <div class="card">
+        <label>Пол</label><select id="p-sex"><option value="f">Женский</option><option value="m">Мужской</option></select>
+        <label>Вес (кг)</label><input type="number" id="p-w" value="65">
+        <label>Рост (см)</label><input type="number" id="p-h" value="168">
+        <label>Возраст</label><input type="number" id="p-a" value="28">
+        <label>Цель</label><select id="p-goal"><option value="-400">Похудение</option><option value="0" selected>Поддержание</option><option value="350">Набор массы</option></select>
+        <button class="btn-main" onclick="calcGoal()">Сохранить норму</button>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="goTab('diary',this)"><span>🥗</span>Дневник</button>
+    <button class="nav-btn" onclick="goTab('fasting',this)"><span>⏱️</span>Таймер</button>
+    <button class="scan-fab" onclick="openModal('breakfast')">📷</button>
+    <button class="nav-btn" onclick="goTab('cycle',this)"><span>🌸</span>Цикл</button>
+    <button class="nav-btn" onclick="goTab('profile',this)"><span>👤</span>Профиль</button>
+  </nav>
+  <div class="modal" id="food-modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 id="modal-title" style="font-size:1.15rem;font-weight:900">Добавить продукт</h3>
+        <button onclick="closeModal()" style="border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;font-size:1.1rem;cursor:pointer;color:#636e72">✕</button>
+      </div>
+      <div class="meal-pills" id="meal-pills">
+        <div class="m-pill" data-m="breakfast" onclick="switchModalMeal('breakfast')">🍳 Завтрак</div>
+        <div class="m-pill" data-m="lunch" onclick="switchModalMeal('lunch')">🍲 Обед</div>
+        <div class="m-pill" data-m="dinner" onclick="switchModalMeal('dinner')">🥗 Ужин</div>
+        <div class="m-pill" data-m="snack" onclick="switchModalMeal('snack')">🍎 Перекус</div>
+      </div>
+      <div id="scan-area">
+        <video id="cam-video" style="width:100%;height:210px;object-fit:cover;display:block" playsinline></video>
+        <div class="scan-overlay">
+          <div class="scan-frame"><div class="scan-laser"></div></div>
+          <div class="scan-hint">Наведите рамку на штрихкод</div>
+        </div>
+      </div>
+      <button class="scan-btn-pretty" id="scan-toggle-btn" onclick="toggleScanner()"><span>📷</span> Сканировать штрихкод</button>
+      <div class="search-wrap">
+        <input type="text" id="f-name" placeholder="🔍 Введите продукт и нажмите Поиск..." oninput="filterFood(this.value)" onkeydown="if(event.key==='Enter')searchOnline(this.value)" autocomplete="off">
+        <div class="dropdown-list" id="food-dropdown"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px">
+        <div><label>Вес порции (г)</label><input type="number" id="f-grams" value="100"></div>
+        <div><label>Ккал на 100 г</label><input type="number" id="f-kcal" placeholder="0"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <div><label>Белки (г)</label><input type="number" id="f-p" placeholder="0"></div>
+        <div><label>Жиры (г)</label><input type="number" id="f-f" placeholder="0"></div>
+        <div><label>Углеводы (г)</label><input type="number" id="f-c" placeholder="0"></div>
+      </div>
+      <button class="btn-main" style="margin-top:6px;box-shadow:0 6px 18px rgba(0,184,148,0.3)" onclick="saveFood()">✓ Добавить в дневник</button>
+    </div>
+  </div>
+`;
+document.getElementById('extra-screens').innerHTML = extraHTML;
+
+const RU_DB_1 = [
+  {n:'Куриная грудка вареная',k:137,p:29.8,f:1.8,c:0},{n:'Куриная грудка жареная',k:165,p:31.0,f:3.6,c:0},
+  {n:'Куриная грудка на гриле',k:151,p:30.5,f:2.5,c:0},{n:'Куриное бедро без кожи',k:170,p:24.0,f:8.0,c:0},
+  {n:'Куриная голень вареная',k:161,p:23.0,f:7.4,c:0},{n:'Куриные крылышки жареные',k:285,p:22.0,f:21.5,c:0},
+  {n:'Индейка филе вареное',k:130,p:29.0,f:1.5,c:0},{n:'Индейка филе запеченное',k:145,p:28.5,f:3.0,c:0},
+  {n:'Говядина отварная',k:254,p:25.8,f:16.8,c:0},{n:'Говядина тушеная',k:232,p:24.0,f:15.0,c:0},
+  {n:'Стейк из говядины',k:271,p:26.0,f:18.5,c:0},{n:'Телятина отварная',k:172,p:30.7,f:5.0,c:0},
+  {n:'Свинина нежирная',k:242,p:27.0,f:14.0,c:0},{n:'Свинина шашлык',k:320,p:21.0,f:26.0,c:0},
+  {n:'Баранина тушеная',k:260,p:22.5,f:18.8,c:0},{n:'Кролик тушеный',k:183,p:24.5,f:9.2,c:0},
+  {n:'Утка запеченная',k:346,p:19.0,f:29.8,c:0},{n:'Фарш куриный',k:143,p:17.4,f:8.1,c:0},
+  {n:'Фарш из индейки',k:148,p:19.5,f:7.5,c:0},{n:'Фарш говяжий',k:254,p:17.2,f:20.0,c:0},
+  {n:'Фарш домашний (свинина+говядина)',k:290,p:16.0,f:25.0,c:0},{n:'Печень куриная тушеная',k:166,p:20.4,f:6.3,c:1.4},
+  {n:'Печень говяжья тушеная',k:158,p:20.0,f:5.5,c:4.0},{n:'Сердечки куриные вареные',k:182,p:19.8,f:11.0,c:0.8},
+  {n:'Язык говяжий отварной',k:231,p:23.9,f:15.0,c:0},{n:'Сосиски молочные',k:266,p:11.0,f:23.9,c:1.6},
+  {n:'Сардельки свиные',k:332,p:10.1,f:31.6,c:1.9},{n:'Колбаса Докторская',k:257,p:12.8,f:22.2,c:1.5},
+  {n:'Колбаса Сервелат',k:425,p:16.0,f:39.5,c:1.0},{n:'Ветчина из индейки',k:115,p:14.0,f:5.0,c:3.0},
+  {n:'Ветчина свиная',k:270,p:14.0,f:23.5,c:0.5},{n:'Бекон жареный',k:468,p:23.0,f:41.5,c:0.5},
+  {n:'Грудинка копченая',k:475,p:12.5,f:47.0,c:0},{n:'Сало соленое',k:797,p:2.4,f:89.0,c:0},
+  {n:'Лосось запеченный',k:208,p:20.4,f:13.4,c:0},{n:'Семга слабосоленая',k:202,p:20.0,f:13.5,c:0},
+  {n:'Форель запеченная',k:168,p:21.5,f:8.8,c:0},{n:'Горбуша запеченная',k:154,p:22.0,f:7.0,c:0},
+  {n:'Треска отварная',k:78,p:17.7,f:0.7,c:0},{n:'Минтай тушеный',k:79,p:17.0,f:1.0,c:0},
+  {n:'Хек отварной',k:95,p:18.5,f:2.2,c:0},{n:'Судак отварной',k:97,p:21.0,f:1.3,c:0},
+  {n:'Скумбрия запеченная',k:211,p:19.5,f:14.8,c:0},{n:'Скумбрия копченая',k:221,p:20.7,f:15.5,c:0},
+  {n:'Сельдь слабосоленая',k:217,p:19.8,f:15.4,c:0},{n:'Тунец консервированный в с/с',k:96,p:21.0,f:1.2,c:0},
+  {n:'Тунец в масле',k:198,p:24.0,f:11.0,c:0},{n:'Шпроты в масле',k:363,p:17.4,f:32.4,c:0.4},
+  {n:'Креветки вареные',k:95,p:20.5,f:1.6,c:0},{n:'Кальмар отварной',k:110,p:21.2,f:2.8,c:0},
+  {n:'Мидии вареные',k:86,p:11.9,f:2.2,c:3.7},{n:'Крабовые палочки',k:88,p:6.0,f:1.0,c:14.0},
+  {n:'Икра красная лососевая',k:249,p:31.5,f:13.2,c:1.0},{n:'Морская капуста (ламинария)',k:25,p:0.9,f:0.2,c:3.0},
+  {n:'Яйцо куриное (1 шт ~55г)',k:157,p:12.7,f:11.5,c:0.7},{n:'Яичница глазунья',k:243,p:12.9,f:21.1,c:0.8},
+  {n:'Омлет из 2 яиц с молоком',k:184,p:9.6,f:15.4,c:1.9},{n:'Белок яичный',k:48,p:10.8,f:0.1,c:0.7},
+  {n:'Желток яичный',k:352,p:16.2,f:31.2,c:1.0},{n:'Яйцо перепелиное',k:168,p:11.9,f:13.1,c:0.6},
+  {n:'Творог 0% обезжиренный',k:71,p:16.5,f:0.2,c:1.3},{n:'Творог 2%',k:101,p:18.0,f:2.0,c:3.0},
+  {n:'Творог 5%',k:121,p:17.2,f:5.0,c:1.8},{n:'Творог 9%',k:159,p:16.7,f:9.0,c:2.0},
+  {n:'Творог мягкий 5%',k:108,p:11.0,f:5.0,c:4.8},{n:'Творог зерненый 5%',k:125,p:12.0,f:5.0,c:3.5},
+  {n:'Сырники из творога',k:220,p:15.0,f:9.5,c:18.5},{n:'Запеканка творожная',k:168,p:14.5,f:5.5,c:15.0},
+  {n:'Молоко 1.5%',k:44,p:2.8,f:1.5,c:4.7},{n:'Молоко 2.5%',k:52,p:2.8,f:2.5,c:4.7},
+  {n:'Молоко 3.2%',k:60,p:2.9,f:3.2,c:4.7},{n:'Молоко топленое 4%',k:67,p:3.0,f:4.0,c:4.7},
+  {n:'Кефир 1%',k:40,p:3.0,f:1.0,c:4.0},{n:'Кефир 2.5%',k:53,p:2.9,f:2.5,c:4.0},
+  {n:'Ряженка 2.5%',k:54,p:2.9,f:2.5,c:4.2},{n:'Ряженка 4%',k:67,p:2.8,f:4.0,c:4.2},
+  {n:'Йогурт греческий натуральный',k:66,p:8.0,f:2.0,c:4.2},{n:'Йогурт питьевой сладкий',k:85,p:2.8,f:2.0,c:13.5},
+  {n:'Сметана 10%',k:115,p:3.0,f:10.0,c:2.9},{n:'Сметана 15%',k:158,p:2.6,f:15.0,c:3.0},
+  {n:'Сметана 20%',k:206,p:2.5,f:20.0,c:3.4},{n:'Сливки 10%',k:118,p:2.7,f:10.0,c:4.5},
+  {n:'Сыр Российский',k:364,p:24.1,f:29.5,c:0.3},{n:'Сыр Гауда',k:356,p:24.9,f:27.4,c:2.2},
+  {n:'Сыр Пармезан',k:392,p:35.8,f:25.8,c:3.2},{n:'Сыр Моцарелла',k:280,p:22.0,f:21.0,c:1.0},
+  {n:'Сыр Сулугуни',k:290,p:20.0,f:22.0,c:0.4},{n:'Сыр Адыгейский',k:240,p:19.8,f:14.0,c:1.5},
+  {n:'Сыр Фета / Брынза',k:260,p:17.0,f:21.0,c:1.5},{n:'Сыр плавленый Дружба',k:285,p:15.5,f:23.0,c:4.5},
+  {n:'Сыр творожный сливочный',k:253,p:6.0,f:24.0,c:3.2},{n:'Масло сливочное 82.5%',k:748,p:0.5,f:82.5,c:0.8}
+];
+
+const RU_DB_2 = [
+  {n:'Гречка вареная',k:110,p:4.2,f:1.1,c:21.3},{n:'Гречка сухая',k:313,p:12.6,f:3.3,c:62.1},
+  {n:'Рис белый вареный',k:116,p:2.2,f:0.5,c:24.9},{n:'Рис бурый вареный',k:111,p:2.6,f:0.9,c:23.0},
+  {n:'Рис басмати вареный',k:121,p:3.5,f:0.4,c:25.2},{n:'Овсянка на воде',k:88,p:3.0,f:1.7,c:15.0},
+  {n:'Овсянка на молоке',k:102,p:3.2,f:3.2,c:15.5},{n:'Геркулес сухой',k:352,p:12.3,f:6.2,c:61.8},
+  {n:'Макароны вареные',k:112,p:3.5,f:0.4,c:23.2},{n:'Спагетти из твердых сортов',k:124,p:4.5,f:0.5,c:25.1},
+  {n:'Булгур вареный',k:83,p:3.1,f:0.2,c:18.6},{n:'Перловка вареная',k:109,p:3.1,f:0.4,c:22.2},
+  {n:'Пшено вареное на воде',k:90,p:3.0,f:0.7,c:17.0},{n:'Кускус вареный',k:112,p:3.8,f:0.2,c:23.2},
+  {n:'Киноа вареная',k:120,p:4.4,f:1.9,c:21.3},{n:'Манная каша на молоке',k:98,p:3.0,f:3.2,c:15.3},
+  {n:'Горох вареный',k:118,p:8.3,f:0.4,c:20.4},{n:'Фасоль красная вареная',k:127,p:8.7,f:0.5,c:22.8},
+  {n:'Чечевица вареная',k:116,p:9.0,f:0.4,c:20.1},{n:'Нут вареный',k:164,p:8.9,f:2.6,c:27.4},
+  {n:'Хлеб черный Бородинский',k:208,p:6.8,f:1.3,c:40.7},{n:'Хлеб ржаной Дарницкий',k:206,p:6.6,f:1.1,c:41.5},
+  {n:'Хлеб белый нарезной',k:262,p:7.5,f:2.9,c:50.9},{n:'Батон нарезной',k:265,p:7.5,f:2.9,c:51.4},
+  {n:'Хлеб цельнозерновой',k:213,p:8.5,f:2.5,c:38.5},{n:'Хлебцы ржаные',k:295,p:10.1,f:2.3,c:57.1},
+  {n:'Хлебцы рисовые / кукурузные',k:310,p:7.5,f:1.5,c:66.0},{n:'Лаваш армянский тонкий',k:236,p:7.9,f:1.0,c:48.8},
+  {n:'Сушки / баранки',k:330,p:10.4,f:1.3,c:68.7},{n:'Сухари панировочные',k:347,p:9.7,f:1.9,c:72.0},
+  {n:'Картофель отварной',k:82,p:2.0,f:0.4,c:16.7},{n:'Картофельное пюре',k:106,p:2.1,f:4.2,c:14.7},
+  {n:'Картофель жареный',k:192,p:2.8,f:9.5,c:23.4},{n:'Картофель запеченный',k:93,p:2.5,f:0.1,c:21.0},
+  {n:'Огурец свежий',k:15,p:0.8,f:0.1,c:2.8},{n:'Помидор',k:20,p:1.1,f:0.2,c:3.7},
+  {n:'Помидоры черри',k:18,p:0.9,f:0.2,c:3.9},{n:'Капуста белокочанная',k:28,p:1.8,f:0.1,c:4.7},
+  {n:'Капуста квашеная',k:19,p:1.8,f:0.1,c:4.4},{n:'Капуста цветная отварная',k:23,p:1.8,f:0.3,c:4.1},
+  {n:'Брокколи отварная',k:28,p:3.0,f:0.4,c:4.0},{n:'Морковь свежая',k:35,p:1.3,f:0.1,c:6.9},
+  {n:'Свекла отварная',k:49,p:1.8,f:0.1,c:10.8},{n:'Перец болгарский',k:27,p:1.3,f:0.1,c:5.3},
+  {n:'Кабачки тушеные',k:24,p:0.6,f:0.3,c:4.6},{n:'Баклажаны тушеные',k:45,p:1.2,f:2.0,c:5.5},
+  {n:'Лук репчатый',k:41,p:1.4,f:0.2,c:8.2},{n:'Чеснок',k:149,p:6.5,f:0.5,c:29.9},
+  {n:'Шампиньоны жареные',k:65,p:4.3,f:4.5,c:1.5},{n:'Шампиньоны свежие',k:27,p:4.3,f:1.0,c:0.1},
+  {n:'Листья салата / Айсберг',k:14,p:1.0,f:0.1,c:2.2},{n:'Руккола / Шпинат',k:23,p:2.6,f:0.5,c:2.1},
+  {n:'Кукуруза консервированная',k:58,p:2.2,f:0.4,c:11.2},{n:'Горошек зеленый консервированный',k:55,p:3.6,f:0.2,c:9.8},
+  {n:'Огурцы маринованные / соленые',k:16,p:0.8,f:0.1,c:2.5},{n:'Оливки / маслины',k:115,p:0.8,f:10.7,c:6.3},
+  {n:'Борщ с мясом',k:58,p:3.8,f:2.9,c:4.3},{n:'Щи из свежей капусты',k:42,p:2.5,f:1.8,c:3.8},
+  {n:'Суп куриный с лапшой',k:46,p:3.0,f:1.5,c:5.2},{n:'Солянка мясная сборная',k:69,p:5.2,f:4.6,c:1.7},
+  {n:'Уха рыбная',k:45,p:4.5,f:1.5,c:3.2},{n:'Окрошка на кефире',k:52,p:3.2,f:2.1,c:4.8},
+  {n:'Суп гороховый с копченостями',k:66,p:4.4,f:2.4,c:6.5},{n:'Суп-пюре грибной',k:72,p:2.5,f:4.8,c:4.5},
+  {n:'Салат Цезарь с курицей',k:221,p:14.2,f:14.5,c:8.4},{n:'Салат Оливье с колбасой',k:198,p:5.4,f:16.2,c:7.8},
+  {n:'Сельдь под шубой',k:193,p:6.1,f:14.8,c:9.1},{n:'Винегрет',k:130,p:1.7,f:10.3,c:8.2},
+  {n:'Салат Греческий',k:115,p:3.2,f:9.5,c:4.1},{n:'Салат Крабовый',k:165,p:5.5,f:12.0,c:8.5},
+  {n:'Пельмени отварные',k:275,p:11.9,f:12.4,c:29.0},{n:'Вареники с творогом',k:203,p:10.5,f:4.2,c:30.8},
+  {n:'Вареники с картошкой',k:175,p:4.5,f:2.5,c:33.5},{n:'Котлеты куриные',k:210,p:18.5,f:11.5,c:8.0},
+  {n:'Котлеты домашние (свинина+говядина)',k:265,p:15.5,f:18.5,c:9.5},{n:'Тефтели в томатном соусе',k:165,p:12.0,f:9.0,c:8.5},
+  {n:'Голубцы с мясом и рисом',k:125,p:8.5,f:6.5,c:8.0},{n:'Плов с курицей',k:168,p:9.5,f:6.2,c:18.5},
+  {n:'Плов со свининой / говядиной',k:215,p:9.0,f:11.5,c:19.0},{n:'Макароны по-флотски',k:195,p:9.5,f:9.2,c:18.5},
+  {n:'Карбонара паста',k:245,p:10.5,f:13.5,c:20.5},{n:'Блины без начинки',k:233,p:6.1,f:12.3,c:26.0},
+  {n:'Блины с мясом',k:248,p:10.2,f:12.8,c:23.5},{n:'Блины с творогом',k:215,p:9.8,f:8.5,c:24.5},
+  {n:'Оладьи на кефире',k:225,p:5.8,f:8.5,c:31.2},{n:'Драники картофельные',k:195,p:3.5,f:10.5,c:21.5},
+  {n:'Пирожок с капустой печеный',k:185,p:5.5,f:4.5,c:30.5},{n:'Пирожок с мясом жареный',k:285,p:9.5,f:14.5,c:29.0},
+  {n:'Чебурек с мясом',k:315,p:11.0,f:18.5,c:26.0},{n:'Хачапури по-аджарски',k:285,p:12.5,f:14.0,c:27.5},
+  {n:'Шаурма с курицей',k:215,p:11.5,f:10.2,c:19.0},{n:'Пицца Пепперони',k:276,p:11.8,f:11.2,c:31.5},
+  {n:'Пицца Маргарита',k:235,p:10.2,f:8.5,c:29.5},{n:'Бургер классический',k:265,p:13.5,f:12.5,c:24.5},
+  {n:'Картофель фри',k:312,p:3.4,f:15.0,c:41.0},{n:'Наггетсы куриные',k:275,p:15.0,f:16.5,c:16.0},
+  {n:'Ролл Филадельфия',k:195,p:9.5,f:7.8,c:21.5},{n:'Ролл Калифорния',k:175,p:7.2,f:5.5,c:24.0},
+  {n:'Банан',k:96,p:1.5,f:0.5,c:21.0},{n:'Яблоко',k:47,p:0.4,f:0.4,c:9.8},
+  {n:'Груша',k:47,p:0.4,f:0.3,c:10.3},{n:'Апельсин',k:43,p:0.9,f:0.2,c:8.1},
+  {n:'Мандарин',k:38,p:0.8,f:0.2,c:7.5},{n:'Грейпфрут',k:35,p:0.7,f:0.2,c:6.5},
+  {n:'Киви',k:48,p:0.8,f:0.4,c:8.1},{n:'Виноград',k:72,p:0.6,f:0.2,c:16.8},
+  {n:'Персик / Нектарин',k:45,p:0.9,f:0.1,c:9.5},{n:'Абрикос',k:44,p:0.9,f:0.1,c:9.0},
+  {n:'Слива',k:42,p:0.8,f:0.3,c:9.6},{n:'Черешня / Вишня',k:52,p:1.1,f:0.4,c:10.6},
+  {n:'Клубника',k:41,p:0.8,f:0.4,c:7.5},{n:'Малина',k:46,p:0.8,f:0.5,c:8.3},
+  {n:'Голубика / Черника',k:44,p:1.0,f:0.5,c:7.6},{n:'Арбуз',k:27,p:0.6,f:0.1,c:5.8},
+  {n:'Дыня',k:35,p:0.6,f:0.3,c:7.4},{n:'Хурма',k:67,p:0.5,f:0.4,c:15.3},
+  {n:'Гранат',k:72,p:0.7,f:0.6,c:14.5},{n:'Ананас свежий',k:52,p:0.4,f:0.2,c:11.8},
+  {n:'Авокадо',k:160,p:2.0,f:14.7,c:1.8},{n:'Финики сушеные',k:274,p:2.5,f:0.5,c:69.2},
+  {n:'Изюм',k:264,p:2.9,f:0.6,c:66.0},{n:'Курага',k:215,p:5.2,f:0.3,c:51.0},
+  {n:'Чернослив',k:231,p:2.3,f:0.7,c:57.5},{n:'Орехи грецкие',k:654,p:15.2,f:65.2,c:7.0},
+  {n:'Миндаль',k:609,p:18.6,f:53.7,c:13.0},{n:'Фундук',k:653,p:15.0,f:61.5,c:9.4},
+  {n:'Кешью',k:600,p:18.5,f:48.5,c:22.5},{n:'Арахис жареный',k:585,p:26.3,f:49.5,c:13.4},
+  {n:'Арахисовая паста',k:588,p:25.0,f:50.0,c:20.0},{n:'Семечки подсолнечные',k:601,p:20.7,f:52.9,c:10.5},
+  {n:'Масло оливковое / подсолнечное',k:898,p:0,f:99.8,c:0},{n:'Майонез 67%',k:624,p:2.8,f:67.0,c:2.6},
+  {n:'Майонез легкий 30%',k:300,p:1.5,f:30.0,c:5.5},{n:'Кетчуп томатный',k:93,p:1.8,f:0.3,c:22.2},
+  {n:'Соус соевый',k:51,p:6.0,f:0,c:6.8},{n:'Горчица русская',k:162,p:5.7,f:6.4,c:22.0},
+  {n:'Мед натуральный',k:329,p:0.8,f:0,c:81.5},{n:'Сахар белый',k:398,p:0,f:0,c:99.7},
+  {n:'Варенье / Джем',k:265,p:0.4,f:0.1,c:65.0},{n:'Сгущенное молоко с сахаром',k:320,p:7.2,f:8.5,c:56.0},
+  {n:'Шоколад молочный',k:550,p:6.9,f:35.7,c:52.4},{n:'Шоколад темный 70%',k:539,p:6.2,f:35.4,c:48.2},
+  {n:'Батончик Сникерс',k:488,p:8.5,f:24.0,c:59.5},{n:'Конфеты шоколадные ассорти',k:515,p:5.0,f:28.5,c:60.0},
+  {n:'Зефир белый',k:326,p:0.8,f:0.1,c:79.8},{n:'Пастила яблочная',k:310,p:0.5,f:0,c:77.5},
+  {n:'Мармелад желейный',k:321,p:0.1,f:0.1,c:79.4},{n:'Халва подсолнечная',k:523,p:11.6,f:29.7,c:54.0},
+  {n:'Печенье овсяное',k:437,p:6.5,f:14.4,c:71.8},{n:'Печенье Юбилейное',k:442,p:7.5,f:14.5,c:70.0},
+  {n:'Пряники тульские / мятные',k:364,p:5.8,f:6.5,c:71.0},{n:'Вафли с начинкой',k:525,p:5.5,f:28.0,c:63.0},
+  {n:'Сушки / крекеры',k:415,p:8.5,f:12.0,c:68.0},{n:'Торт Наполеон',k:415,p:5.8,f:24.5,c:42.5},
+  {n:'Торт Медовик',k:395,p:5.2,f:18.5,c:51.5},{n:'Чизкейк классический',k:321,p:5.5,f:22.5,c:25.5},
+  {n:'Эклер с заварным кремом',k:315,p:5.5,f:18.0,c:32.5},{n:'Мороженое пломбир',k:227,p:3.7,f:15.0,c:20.4},
+  {n:'Сырок творожный глазированный',k:407,p:8.5,f:27.6,c:32.0},{n:'Протеиновый батончик',k:340,p:30.0,f:10.0,c:25.0},
+  {n:'Чипсы картофельные',k:510,p:6.5,f:30.0,c:53.0},{n:'Попкорн сладкий',k:405,p:5.5,f:12.5,c:68.0},
+  {n:'Кофе Американо без сахара',k:2,p:0.1,f:0,c:0.3},{n:'Эспрессо без сахара',k:2,p:0.1,f:0,c:0.3},
+  {n:'Капучино на коровьем молоке',k:45,p:2.2,f:2.0,c:4.2},{n:'Латте на коровьем молоке',k:52,p:2.6,f:2.4,c:4.8},
+  {n:'Раф кофе классический',k:115,p:2.2,f:6.5,c:11.8},{n:'Какао на молоке с сахаром',k:88,p:3.2,f:3.1,c:11.5},
+  {n:'Чай черный / зеленый без сахара',k:0,p:0,f:0,c:0},{n:'Компот из сухофруктов',k:60,p:0.4,f:0,c:14.5},
+  {n:'Морс клюквенный / брусничный',k:42,p:0.1,f:0,c:10.5},{n:'Кисель ягодный',k:54,p:0.1,f:0,c:13.2},
+  {n:'Сок апельсиновый',k:45,p:0.7,f:0.2,c:10.1},{n:'Сок яблочный',k:46,p:0.4,f:0.1,c:11.0},
+  {n:'Квас хлебный',k:27,p:0.2,f:0,c:5.2},{n:'Кока-Кола классическая',k:42,p:0,f:0,c:10.6},
+  {n:'Кола без сахара (Zero)',k:0,p:0,f:0,c:0},{n:'Пиво светлое 4.5%',k:42,p:0.3,f:0,c:4.6},
+  {n:'Вино сухое белое / красное',k:68,p:0.1,f:0,c:0.3},{n:'Протеин сывороточный (порошок)',k:380,p:78.0,f:5.0,c:6.0}
+];
+
+const RU_DB_3 = [
+  {n:'Батончик Twix (1 палочка 27.5г)',k:495,p:4.5,f:24.0,c:64.5},{n:'Батончик Mars',k:455,p:4.4,f:17.5,c:69.5},
+  {n:'Батончик Bounty',k:487,p:3.8,f:26.0,c:58.5},{n:'Батончик KitKat',k:518,p:6.5,f:26.5,c:62.5},
+  {n:'Батончик Picnic',k:486,p:7.5,f:25.5,c:56.0},{n:'Батончик Nuts',k:498,p:6.8,f:26.0,c:58.5},
+  {n:'Батончик Milky Way',k:448,p:3.5,f:16.5,c:71.0},{n:'Киндер Шоколад (Kinder)',k:566,p:8.7,f:35.0,c:53.5},
+  {n:'Киндер Пингви (Kinder Pingui)',k:450,p:6.9,f:29.5,c:38.5},{n:'Киндер Молочный ломтик',k:422,p:7.9,f:27.9,c:34.0},
+  {n:'Шоколад Аленка молочный',k:550,p:7.0,f:34.0,c:53.0},{n:'Шоколад Бабаевский горький 75%',k:540,p:10.5,f:37.0,c:38.0},
+  {n:'Шоколад Ritter Sport с орехом',k:572,p:8.5,f:38.0,c:47.5},{n:'Шоколад Milka молочный',k:530,p:6.3,f:29.5,c:58.5},
+  {n:'Конфеты Рафаэлло (Raffaello)',k:628,p:7.2,f:48.6,c:38.3},{n:'Конфеты Ферреро Роше',k:603,p:8.2,f:42.7,c:44.4},
+  {n:'Конфеты Птичье молоко',k:450,p:3.2,f:24.5,c:54.5},{n:'Конфеты Коровка сливочная',k:365,p:3.0,f:4.5,c:78.5},
+  {n:'Конфеты Мишка косолапый',k:532,p:5.5,f:30.0,c:59.5},{n:'Нутелла (Nutella паста)',k:539,p:6.3,f:30.9,c:57.5},
+  {n:'Сырок Б.Ю. Александров в молочном шоколаде',k:412,p:8.5,f:28.2,c:31.5},{n:'Сырок Свитлогорье с ванилином',k:396,p:8.0,f:26.0,c:32.5},
+  {n:'Сырок Чудо творожный',k:385,p:7.5,f:23.5,c:35.5},{n:'Йогурт Epica натуральный',k:120,p:6.8,f:4.8,c:12.5},
+  {n:'Йогурт Активиа питьевой',k:78,p:2.8,f:2.1,c:11.8},{n:'Йогурт Чудо с фруктами',k:98,p:2.5,f:2.5,c:16.2},
+  {n:'Даниссимо творожный с шоколадной крошкой',k:146,p:5.2,f:7.2,c:15.1},{n:'Актимель (Actimel) классический',k:72,p:2.7,f:1.5,c:11.8},
+  {n:'Экспонента (Exponenta High-Pro)',k:60,p:12.0,f:0,c:2.5},{n:'Снежок сладкий 2.5%',k:79,p:2.7,f:2.5,c:11.4},
+  {n:'Чипсы Lays с солью / сыром',k:510,p:6.0,f:30.0,c:53.0},{n:'Чипсы Pringles оригинальные',k:522,p:5.9,f:31.0,c:55.0},
+  {n:'Сухарики Кириешки / Хрусteam',k:410,p:9.5,f:12.5,c:64.0},{n:'Семечки Джинн жареные',k:610,p:21.0,f:53.0,c:11.0},
+  {n:'Добрый Кола классическая',k:42,p:0,f:0,c:10.6},{n:'Добрый Кола без сахара',k:0,p:0,f:0,c:0},
+  {n:'Добрый Апельсин / Лимон-Лайм',k:45,p:0,f:0,c:11.2},{n:'Байкал напиток газированный',k:40,p:0,f:0,c:10.0},
+  {n:'Тархун напиток газированный',k:44,p:0,f:0,c:11.0},{n:'Липтон холодный чай зеленый',k:28,p:0,f:0,c:6.9},
+  {n:'Adrenaline Rush энергетик',k:52,p:0,f:0,c:12.5},{n:'Red Bull без сахара (Sugarfree)',k:3,p:0,f:0,c:0}
+];
+
+  const RU_DB_4 = [
+  {n:'Биг Хит (Вкусно и точка)',k:235,p:12.0,f:12.5,c:18.5},{n:'Гранд / Чизбургер Де Люкс',k:255,p:14.5,f:13.0,c:19.5},
+  {n:'Чизбургер классический',k:250,p:13.2,f:10.8,c:25.0},{n:'Гамбургер классический',k:245,p:12.5,f:8.5,c:29.5},
+  {n:'Чикенбургер',k:255,p:11.5,f:10.5,c:28.5},{n:'Цезарь Ролл (Вкусно и точка)',k:245,p:12.0,f:12.5,c:21.5},
+  {n:'Шримп Ролл с креветками',k:225,p:10.5,f:9.5,c:24.5},{n:'Фиш Бургер',k:240,p:11.0,f:10.0,c:26.5},
+  {n:'Твистер оригинальный (Rostics / KFC)',k:225,p:11.5,f:10.2,c:21.8},{n:'Шефбургер де люкс (Rostics)',k:240,p:13.5,f:11.5,c:20.5},
+  {n:'Боксмастер (Rostics / KFC)',k:235,p:12.0,f:11.0,c:22.0},{n:'Стрипсы куриные острые / ориг.',k:265,p:19.5,f:13.5,c:16.0},
+  {n:'Крылышки острые панированные',k:315,p:18.0,f:21.0,c:13.5},{n:'Пицца 4 Сыра (Додо)',k:285,p:12.5,f:13.5,c:28.0},
+  {n:'Пицца Мясная (Додо)',k:275,p:13.0,f:12.5,c:27.5},{n:'Пицца Ветчина и грибы (Додо)',k:225,p:10.5,f:8.5,c:26.5},
+  {n:'Додстер классический',k:235,p:12.0,f:10.5,c:23.0},{n:'Ролл Запеченный с лососем / крабом',k:215,p:8.5,f:10.5,c:21.5},
+  {n:'Ролл Темпура (жареный)',k:245,p:9.0,f:12.0,c:25.0},{n:'Суши Нигири с лососем',k:155,p:8.5,f:3.5,c:22.0},
+  {n:'Мисо суп с тофу и водорослями',k:35,p:2.5,f:1.2,c:3.5},{n:'Лапша Удон с курицей и овощами',k:145,p:7.5,f:4.5,c:18.5},
+  {n:'Лапша Фунчоза с курицей',k:135,p:6.5,f:4.2,c:17.8},{n:'Хинкали с мясом (1 шт ~90г)',k:215,p:10.5,f:9.5,c:22.0},
+  {n:'Манты с мясом на пару',k:220,p:11.0,f:10.0,c:21.5},{n:'Лагман с говядиной',k:115,p:6.5,f:5.0,c:11.0},
+  {n:'Харчо суп с говядиной и рисом',k:75,p:4.5,f:3.5,c:6.5},{n:'Рассольник с перловкой',k:55,p:2.5,f:2.2,c:6.2},
+  {n:'Холодец говяжий / свиной',k:145,p:15.5,f:8.5,c:1.5},{n:'Паштет печеночный сливочный',k:285,p:11.5,f:24.5,c:4.5},
+  {n:'Хумус классический из нута',k:240,p:7.5,f:16.0,c:16.5},{n:'Икра кабачковая консервированная',k:97,p:1.2,f:7.0,c:7.4},
+  {n:'Лечо из перца и томатов',k:45,p:1.1,f:1.5,c:6.8},{n:'Соус Сырный (Heinz / Astoria)',k:380,p:1.5,f:38.0,c:7.5},
+  {n:'Соус Цезарь',k:410,p:2.0,f:42.0,c:5.5},{n:'Соус Терияки',k:115,p:2.5,f:0.2,c:25.5},
+  {n:'Соус Барбекю',k:135,p:0.8,f:0.5,c:31.5},{n:'Аджика острая кавказская',k:58,p:1.8,f:1.5,c:9.2},
+  {n:'Хрен столовый / Васаби',k:55,p:2.5,f:0.5,c:10.5},{n:'Матча-латте на коровьем молоке',k:65,p:3.0,f:2.8,c:7.0},
+  {n:'Какао на альтернативном (овсяном) молоке',k:78,p:1.2,f:2.2,c:13.5},{n:'Протеиновый коктейль на молоке 1.5%',k:95,p:12.5,f:1.8,c:6.5}
+];
+
+const RU_DB_5 = [
+  {n:'Хлопья кукурузные без сахара',k:363,p:7.5,f:1.2,c:79.0},{n:'Хлопья медовые / глазированные',k:385,p:6.5,f:2.5,c:83.5},
+  {n:'Мюсли запеченные с орехами (гранола)',k:435,p:9.2,f:15.5,c:64.0},{n:'Шарики шоколадные Nesquik (сухие)',k:382,p:8.2,f:4.5,c:76.5},
+  {n:'Подушечки с шоколадной начинкой',k:445,p:6.8,f:14.5,c:71.0},{n:'Каша гречневая с молоком',k:105,p:4.0,f:2.2,c:17.2},
+  {n:'Каша рисовая молочная',k:97,p:2.5,f:3.1,c:14.8},{n:'Каша пшенная молочная',k:112,p:3.4,f:3.5,c:16.8},
+  {n:'Каша кукурузная на воде',k:86,p:2.1,f:0.4,c:18.5},{n:'Каша ячневая на воде',k:76,p:2.3,f:0.3,c:15.7},
+  {n:'Гренки жареные с яйцом и молоком',k:245,p:8.5,f:11.0,c:28.0},{n:'Бутерброд с маслом и сыром',k:345,p:12.5,f:21.5,c:25.0},
+  {n:'Бутерброд с вареной колбасой',k:260,p:9.8,f:11.5,c:29.0},{n:'Бутерброд с красной рыбой и творожным сыром',k:225,p:11.2,f:12.5,c:17.0},
+  {n:'Бутерброд с авокадо и яйцом пашот',k:185,p:7.5,f:10.5,c:15.5},{n:'Тост с арахисовой пастой и бананом',k:275,p:8.5,f:12.5,c:32.0},
+  {n:'Круассан классический сливочный',k:406,p:8.2,f:21.0,c:45.8},{n:'Круассан с шоколадом',k:425,p:7.5,f:22.5,c:48.0},
+  {n:'Слойка с яблоком / вишней',k:295,p:4.8,f:12.5,c:41.0},{n:'Слойка с сыром / ветчиной',k:325,p:9.5,f:17.5,c:32.0},
+  {n:'Булочка с корицей (Синнабон)',k:365,p:6.2,f:14.5,c:52.0},{n:'Булочка с маком / изюмом',k:315,p:7.2,f:7.5,c:54.5},
+  {n:'Ватрушка с творогом',k:275,p:8.5,f:9.5,c:38.5},{n:'Сосиска в тесте печеная',k:285,p:9.8,f:14.5,c:28.5},
+  {n:'Пирог шарлотка с яблоками',k:215,p:4.2,f:5.5,c:37.5},{n:'Пирог с капустой и яйцом',k:195,p:6.5,f:7.5,c:25.5},
+  {n:'Пирог с рыбой (расстегай / кулебяка)',k:210,p:9.5,f:8.0,c:24.5},{n:'Самса с курицей / говядиной',k:295,p:11.5,f:15.5,c:27.5},
+  {n:'Беляш жареный с мясом',k:310,p:11.0,f:18.0,c:25.5},{n:'Пончик / Донат с глазурью',k:415,p:5.2,f:22.0,c:49.0},
+  {n:'Чак-чак медовый',k:485,p:6.5,f:24.5,c:59.5},{n:'Пахлава медовая с орехами',k:465,p:7.0,f:23.5,c:56.0},
+  {n:'Торт Прага шоколадный',k:435,p:5.5,f:25.5,c:46.0},{n:'Торт Птичье молоко',k:375,p:4.5,f:21.5,c:40.5},
+  {n:'Торт Тирамису',k:310,p:5.2,f:19.5,c:28.5},{n:'Торт Морковный с крем-чизом',k:345,p:5.0,f:20.5,c:35.0},
+  {n:'Торт Красный бархат',k:385,p:4.8,f:22.0,c:42.0},{n:'Пирожное Картошка',k:395,p:5.8,f:19.5,c:48.5},
+  {n:'Пирожное Меренговый рулет',k:295,p:4.5,f:16.5,c:32.0},{n:'Профитроли с заварным кремом',k:315,p:6.0,f:17.5,c:33.5},
+  {n:'Печенье Орео (Oreo)',k:472,p:5.2,f:19.5,c:68.5},{n:'Печенье Барни бисквитное',k:385,p:6.0,f:15.0,c:56.5},
+  {n:'Печенье Чоко Пай (Choco Pie)',k:435,p:4.5,f:18.5,c:62.5},{n:'Печенье Курабье песочное',k:495,p:5.8,f:26.5,c:58.0},
+  {n:'Печенье Топленое молоко',k:445,p:7.5,f:15.0,c:69.5},{n:'Крекер Тук (TUC) с сыром',k:485,p:8.5,f:23.0,c:61.0},
+  {n:'Мороженое Эскимо в шоколаде',k:285,p:3.8,f:19.5,c:23.5},{n:'Мороженое Лакомка',k:315,p:3.5,f:23.0,c:22.5},
+  {n:'Мороженое фруктовый лед / сорбет',k:115,p:0.5,f:0.2,c:27.5},{n:'Мороженое Магнат с миндалем',k:335,p:4.5,f:22.5,c:28.5},
+  {n:'Желе фруктовое готовое',k:68,p:1.8,f:0,c:15.2},{n:'Пудинг шоколадный / ванильный',k:125,p:3.2,f:3.8,c:19.5}
+];
+
+const RU_DB_6 = [
+  {n:'Котлеты рыбные (треска / минтай)',k:155,p:14.5,f:6.5,c:9.5},{n:'Котлеты по-киевски',k:315,p:16.5,f:22.0,c:12.5},
+  {n:'Биточки куриные на пару',k:145,p:17.5,f:6.0,c:5.5},{n:'Отбивная куриная в панировке',k:245,p:19.5,f:13.5,c:11.0},
+  {n:'Отбивная свиная жареная',k:295,p:21.0,f:21.5,c:4.5},{n:'Гуляш из говядины с подливой',k:175,p:15.5,f:10.5,c:4.5},
+  {n:'Бефстроганов из говядины',k:195,p:16.0,f:12.5,c:4.8},{n:'Азу по-татарски',k:165,p:13.5,f:9.5,c:6.5},
+  {n:'Жаркое по-домашнему с картофелем',k:145,p:8.5,f:7.5,c:11.0},{n:'Картофель тушеный с мясом',k:135,p:7.8,f:6.8,c:10.8},
+  {n:'Капуста тушеная с мясом (солянка)',k:115,p:6.8,f:6.5,c:7.2},{n:'Перец фаршированный мясом и рисом',k:118,p:7.5,f:5.8,c:8.8},
+  {n:'Ежики мясные с рисом',k:168,p:11.5,f:9.0,c:10.2},{n:'Лазанья мясная болоньезе',k:185,p:10.5,f:9.5,c:14.5},
+  {n:'Запеканка картофельная с фаршем',k:162,p:8.8,f:8.2,c:13.2},{n:'Жульен с курицей и грибами в сливках',k:185,p:12.5,f:12.5,c:5.5},
+  {n:'Овощи на гриле / запеченные',k:65,p:1.8,f:3.2,c:7.5},{n:'Овощное рагу',k:58,p:1.6,f:2.5,c:7.2},
+  {n:'Стручковая фасоль отварная / тушеная',k:35,p:2.2,f:0.4,c:5.5},{n:'Цветная капуста в кляре жареная',k:115,p:3.8,f:6.5,c:10.2},
+  {n:'Кабачковые оладьи',k:135,p:3.8,f:7.5,c:13.0},{n:'Баклажаны с чесноком и сыром',k:155,p:4.5,f:11.5,c:8.2},
+  {n:'Салат из свежей капусты с маслом',k:72,p:1.5,f:5.2,c:4.8},{n:'Салат из помидоров и огурцов со сметаной',k:52,p:1.2,f:3.5,c:3.8},
+  {n:'Салат из помидоров и огурцов с маслом',k:68,p:1.0,f:5.5,c:3.6},{n:'Салат Мимоза с консервированной рыбой',k:215,p:8.5,f:17.5,c:5.8},
+  {n:'Салат Столичный с курицей',k:182,p:8.2,f:13.5,c:6.8},{n:'Салат с тунцом и яйцом',k:125,p:11.5,f:6.5,c:4.5},
+  {n:'Салат из свеклы с чесноком и майонезом',k:138,p:2.0,f:10.2,c:9.5},{n:'Морковь по-корейски',k:112,p:1.2,f:8.2,c:8.5},
+  {n:'Фунчоза по-корейски с овощами',k:125,p:1.8,f:6.5,c:14.8},{n:'Суп-пюре тыквенный со сливками',k:58,p:1.5,f:3.2,c:5.8},
+  {n:'Суп сырный с курицей',k:78,p:4.8,f:4.5,c:4.5},{n:'Суп с фрикадельками',k:52,p:3.8,f:2.4,c:3.8},
+  {n:'Свекольник холодный',k:44,p:2.2,f:1.8,c:4.8},{n:'Бульон куриный прозрачный',k:18,p:2.2,f:0.8,c:0.4},
+  {n:'Шпроты в масле на черном хлебе',k:285,p:11.5,f:17.5,c:20.5},{n:'Килька в томатном соусе',k:142,p:13.5,f:7.5,c:5.2},
+  {n:'Сайра / Сардина натуральная',k:185,p:18.5,f:12.0,c:0},{n:'Печень трески натуральная в масле',k:613,p:4.2,f:65.7,c:1.2},
+  {n:'Фасоль в томатном соусе консерв.',k:98,p:6.5,f:0.5,c:16.8},{n:'Грибы маринованные (опята / шампиньоны)',k:24,p:2.2,f:0.5,c:2.8},
+  {n:'Сметана 25%',k:248,p:2.4,f:25.0,c:3.2},{n:'Сливки 20%',k:205,p:2.5,f:20.0,c:3.7},
+  {n:'Творожная масса с изюмом сладкая',k:340,p:7.5,f:21.5,c:28.5},{n:'Плавленый сыр Виола / Хохланд',k:275,p:11.0,f:23.0,c:5.5},
+  {n:'Сыр Камамбер / Бри',k:325,p:19.5,f:27.0,c:0.5},{n:'Сыр Дорблю (с голубой плесенью)',k:354,p:21.0,f:29.5,c:0.5},
+  {n:'Сыр Чечил косичка копченый',k:315,p:24.5,f:22.0,c:2.0},{n:'Масло кокосовое / топленое Гхи',k:892,p:0,f:99.5,c:0},
+  {n:'Кунжут / Семена льна / Чиа',k:545,p:18.5,f:44.0,c:18.0},{n:'Облепиха / Клюква / Брусника',k:48,p:0.8,f:1.2,c:8.5},
+  {n:'Смородина черная / красная',k:44,p:1.0,f:0.4,c:8.0},{n:'Крыжовник / Ежевика',k:43,p:0.8,f:0.4,c:8.8},
+  {n:'Дыня Торпеда / Колхозница',k:35,p:0.6,f:0.3,c:7.4},{n:'Манго свежее',k:60,p:0.8,f:0.4,c:13.4},
+  {n:'Помело / Свити',k:38,p:0.8,f:0.1,c:8.5},{n:'Хурма Королек',k:67,p:0.5,f:0.4,c:15.3},
+  {n:'Сок томатный без сахара',k:21,p:1.0,f:0.1,c:3.8},{n:'Сок мультифрукт / вишневый',k:48,p:0.4,f:0.1,c:11.5},
+  {n:'Молочный коктейль Чудо шоколадный',k:88,p:2.8,f:2.0,c:14.5},{n:'Цикорий растворимый без сахара',k:12,p:0.4,f:0,c:2.5},
+  {n:'Какао Несквик на молоке 2.5%',k:82,p:3.1,f:2.6,c:11.4},{n:'Вода минеральная / с лимоном без сахара',k:0,p:0,f:0,c:0}
+];
+
+const RU_DB = [...RU_DB_1, ...RU_DB_2, ...RU_DB_3, ...RU_DB_4, ...RU_DB_5, ...RU_DB_6];
+  
+ const MEALS_META = [
+  {id:'breakfast',name:'Завтрак',icon:'🍳'},{id:'lunch',name:'Обед',icon:'🍲'},
+  {id:'dinner',name:'Ужин',icon:'🥗'},{id:'snack',name:'Перекус',icon:'🍎'}
+];
+
+let state = JSON.parse(localStorage.getItem('yazio_free_v2')) || {
+  goal:2000, burned:0, water:0, meals:{breakfast:[],lunch:[],dinner:[],snack:[]}, fastStart:null, cycle:null
+};
+let activeMeal = 'breakfast', camStream = null, scanTimer = null;
+
+function save(){ localStorage.setItem('yazio_free_v2', JSON.stringify(state)); render(); }
+
+function render(){
+  let eaten=0, p=0, f=0, c=0;
+  const cont = document.getElementById('meals-container');
+  cont.innerHTML = '';
+  MEALS_META.forEach(m => {
+    const list = state.meals[m.id] || [];
+    const mKcal = list.reduce((s,x)=>s+x.kcal,0);
+    list.forEach(x=>{ eaten+=x.kcal; p+=x.p; f+=x.f; c+=x.c; });
+    const itemsHTML = list.map((x,i)=>`<div class="food-row"><div><b>${x.name}</b><small>${x.grams}г • Б:${x.p} Ж:${x.f} У:${x.c}</small></div><div><b>${x.kcal}</b><button class="del-x" onclick="delFood('${m.id}',${i})">✕</button></div></div>`).join('');
+    cont.innerHTML += `<div class="meal-card"><div class="meal-head"><div class="meal-left"><div class="meal-icon">${m.icon}</div><div class="meal-info"><b>${m.name}</b><span>${mKcal} ккал</span></div></div><button class="plus-btn" onclick="openModal('${m.id}')">+</button></div><div class="meal-items ${list.length?'has-items':''}">${itemsHTML}</div></div>`;
+  });
+  let drops = '';
+  for(let i=1;i<=8;i++){ drops += `<div class="drop ${i<=state.water?'active':''}" onclick="setWater(${i})">💧</div>`; }
+  cont.innerHTML += `<div class="card"><div class="card-title"><b style="font-size:1rem">💧 Вода</b><span style="font-size:0.8rem;color:#636e72;font-weight:700">${(state.water*0.25).toFixed(2)} / 2.0 л</span></div><div class="water-grid">${drops}</div></div>`;
+
+  const totalGoal = state.goal + state.burned;
+  document.getElementById('eaten-val').textContent = eaten;
+  document.getElementById('burned-val').textContent = state.burned;
+  document.getElementById('burned-top').textContent = state.burned;
+  document.getElementById('left-val').textContent = Math.max(0, totalGoal - eaten);
+  document.getElementById('kcal-ring').style.strokeDashoffset = 339 - (339 * Math.min(1, eaten / Math.max(1, totalGoal)));
+
+  const gC = Math.round(totalGoal*0.5/4), gP = Math.round(totalGoal*0.25/4), gF = Math.round(totalGoal*0.25/9);
+  document.getElementById('txt-c').textContent = `${Math.round(c)} / ${gC} г`;
+  document.getElementById('txt-p').textContent = `${Math.round(p)} / ${gP} г`;
+  document.getElementById('txt-f').textContent = `${Math.round(f)} / ${gF} г`;
+  document.getElementById('bar-c').style.width = Math.min(100, c/gC*100)+'%';
+  document.getElementById('bar-p').style.width = Math.min(100, p/gP*100)+'%';
+  document.getElementById('bar-f').style.width = Math.min(100, f/gF*100)+'%';
+}
+
+function setWater(n){ state.water = (state.water===n)?n-1:n; save(); }
+function addBurned(){ const v = prompt('Сколько ккал сожгли за тренировку?', '250'); if(v && !isNaN(v)){ state.burned += Number(v); save(); } }
+function delFood(m,i){ state.meals[m].splice(i,1); save(); }
+function goTab(id, btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+function switchModalMeal(mealId){
+  activeMeal = mealId;
+  document.querySelectorAll('.m-pill').forEach(el => el.classList.toggle('active', el.dataset.m === mealId));
+}
+function openModal(mealId){
+  switchModalMeal(mealId);
+  document.getElementById('food-modal').style.display = 'flex';
+  filterFood('');
+}
+function closeModal(){ document.getElementById('food-modal').style.display = 'none'; stopScanner(); }
+function filterFood(q){
+  const dd = document.getElementById('food-dropdown');
+  const savedList = Object.values(customBarcodes);
+  const all = [...savedList, ...RU_DB];
+  const list = all.filter(x => x.n.toLowerCase().includes(q.toLowerCase()));
+  let html = list.slice(0, 25).map(x =>
+    `<div class="dropdown-item" onclick='pickFood(${JSON.stringify(x)})'>
+      <div class="dd-left"><b>${x.n}</b><div class="dd-macros">Б: ${x.p}г • Ж: ${x.f}г • У: ${x.c}г</div></div>
+      <div class="dd-kcal">${x.k} ккал</div>
+    </div>`
+  ).join('');
+  if(q.trim().length >= 2){
+    html += `<div class="dropdown-item" style="background:#e6f8f4;color:#00997a;justify-content:center;font-weight:800;margin-top:4px" onclick="searchOnline('${q.replace(/'/g,'')}')">🌐 Найти «${q}» в онлайн-базе</div>`;
+  }
+  dd.innerHTML = html;
+  dd.style.display = html ? 'block' : 'none';
+}
+async function searchOnline(q){
+  const dd = document.getElementById('food-dropdown');
+  dd.innerHTML = `<div class="dropdown-item" style="justify-content:center;color:#00997a;font-weight:700">⏳ Ищем «${q}» в онлайн-базе...</div>`;
+  try{
+    const trHost = 'https://api.' + 'mymemory.translated.net';
+    const trPath = '/get?q=' + encodeURIComponent(q) + '&langpair=ru|en';
+    const trRes = await fetch(trHost + trPath);
+    const trData = await trRes.json();
+    const enQuery = (trData.responseData && trData.responseData.translatedText) ? trData.responseData.translatedText : q;
+
+    const usdaHost = 'https://api.' + 'nal.usda.gov';
+    const usdaPath = '/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=15&query=' + encodeURIComponent(enQuery);
+    const proxy = 'https://corsproxy.' + 'io/?' + encodeURIComponent(usdaHost + usdaPath);
+    const res = await fetch(proxy);
+    const data = await res.json();
+    const foods = data.foods || [];
+
+    if(!foods.length){
+      dd.innerHTML = `<div class="dropdown-item" style="justify-content:center;color:#ff7675">Ничего не найдено — попробуйте другое слово</div>`;
+      return;
+    }
+
+    dd.innerHTML = foods.map(f => {
+      const nuts = f.foodNutrients || [];
+      const getN = (id) => {
+        const found = nuts.find(x => x.nutrientId === id);
+        return found ? found.value : 0;
+      };
+      const item = {
+        n: (q.charAt(0).toUpperCase() + q.slice(1) + ' (' + f.description.toLowerCase() + ')').slice(0, 48),
+        k: Math.round(getN(1008)),
+        p: +getN(1003).toFixed(1),
+        f: +getN(1004).toFixed(1),
+        c: +getN(1005).toFixed(1)
+      };
+      return `<div class="dropdown-item" onclick='pickFood(${JSON.stringify(item)})'>
+        <div class="dd-left"><b>${item.n}</b><div class="dd-macros">Б: ${item.p}г • Ж: ${item.f}г • У: ${item.c}г</div></div>
+        <div class="dd-kcal">${item.k} ккал</div>
+      </div>`;
+    }).join('');
+  }catch(e){
+    dd.innerHTML = `<div class="dropdown-item" style="justify-content:center;color:#ff7675">Ошибка сети — впишите КБЖУ вручную</div>`;
+  }
+}
+function pickFood(item){
+  document.getElementById('f-name').value = item.n;
+  document.getElementById('f-kcal').value = item.k;
+  document.getElementById('f-p').value = item.p;
+  document.getElementById('f-f').value = item.f;
+  document.getElementById('f-c').value = item.c;
+  document.getElementById('food-dropdown').style.display = 'none';
+}
+function saveFood(){
+  const name = document.getElementById('f-name').value.trim() || 'Продукт';
+  const g = Number(document.getElementById('f-grams').value) || 100;
+  const k = Number(document.getElementById('f-kcal').value) || 0;
+  const p = Number(document.getElementById('f-p').value) || 0;
+  const f = Number(document.getElementById('f-f').value) || 0;
+  const c = Number(document.getElementById('f-c').value) || 0;
+  if(lastScannedCode){
+    customBarcodes[lastScannedCode] = {n: name, k, p, f, c};
+    localStorage.setItem('yazio_barcodes', JSON.stringify(customBarcodes));
+    lastScannedCode = null;
+  }
+  const m = g / 100;
+  state.meals[activeMeal].push({name, grams:g, kcal:Math.round(k*m), p:+(p*m).toFixed(1), f:+(f*m).toFixed(1), c:+(c*m).toFixed(1)});
+  save(); closeModal();
+}
+
+async function toggleScanner(){
+  const area = document.getElementById('scan-area');
+  if(camStream){ stopScanner(); return; }
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const vid = document.getElementById('cam-video');
+    vid.srcObject = camStream; await vid.play();
+    area.style.display = 'block';
+    if('BarcodeDetector' in window){
+      const det = new BarcodeDetector({formats:['ean_13','ean_8']});
+      scanTimer = setInterval(async()=>{
+        const codes = await det.detect(vid);
+        if(codes.length){ fetchBarcode(codes[0].rawValue); stopScanner(); }
+      }, 600);
+    }
+  }catch(e){ alert('Нет доступа к камере или она не поддерживается'); }
+}
+
+function stopScanner(){
+  if(scanTimer) clearInterval(scanTimer);
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById('scan-area').style.display = 'none';
+}
+
+let customBarcodes = JSON.parse(localStorage.getItem('yazio_barcodes') || '{}');
+let lastScannedCode = null;
+
+async function fetchBarcode(code){
+  lastScannedCode = code;
+  if(customBarcodes[code]){
+    pickFood(customBarcodes[code]);
+    return;
+  }
+  try{
+    const url = 'https://openfoodfacts.org' + '/api/v0/product/' + code + '.json';
+    const res = await fetch(url);
+    const data = await res.json();
+    if(data.status === 1 && data.product){
+      const n = data.product.nutriments || {};
+      const item = {
+        n: data.product.product_name_ru || data.product.product_name || ('Товар ' + code),
+        k: Math.round(n['energy-kcal_100g'] || 0),
+        p: +(n.proteins_100g || 0).toFixed(1),
+        f: +(n.fat_100g || 0).toFixed(1),
+        c: +(n.carbohydrates_100g || 0).toFixed(1)
+      };
+      customBarcodes[code] = item;
+      localStorage.setItem('yazio_barcodes', JSON.stringify(customBarcodes));
+      pickFood(item);
+    } else {
+      document.getElementById('f-name').value = 'Новый товар (' + code + ')';
+      alert('Товара нет в базе. Впишите название и КБЖУ с упаковки — приложение запомнит этот штрихкод навсегда!');
+    }
+  }catch(e){
+    document.getElementById('f-name').value = 'Новый товар (' + code + ')';
+    alert('Нет связи с базой. Впишите данные вручную — я запомню этот штрихкод.');
+  }
+}
+
+function toggleFast(){ state.fastStart = state.fastStart ? null : Date.now(); save(); }
+setInterval(()=>{
+  const st = document.getElementById('fast-status'), tm = document.getElementById('fast-timer'), btn = document.getElementById('fast-btn');
+  if(!st) return;
+  if(!state.fastStart){ st.textContent='ОКНО ПИТАНИЯ'; tm.textContent='16:00:00'; btn.textContent='Начать голодание'; return; }
+  st.textContent='ИДЁТ ГОЛОДАНИЕ'; btn.textContent='Завершить голодание';
+  const left = Math.max(0, 16*3600*1000 - (Date.now() - state.fastStart));
+  const h = String(Math.floor(left/3600000)).padStart(2,'0');
+  const m = String(Math.floor((left%3600000)/60000)).padStart(2,'0');
+  const s = String(Math.floor((left%60000)/1000)).padStart(2,'0');
+  tm.textContent = `${h}:${m}:${s}`;
+}, 1000);
+
+function saveCycle(){
+  const start = document.getElementById('c-start').value;
+  const len = Number(document.getElementById('c-len').value)||28;
+  if(!start) return;
+  const day = Math.floor((Date.now() - new Date(start))/(86400000)) % len + 1;
+  document.getElementById('cycle-res').style.display = 'block';
+  document.getElementById('c-phase').textContent = `День цикла: ${day} из ${len}`;
+  document.getElementById('c-advice').textContent = day<=5 ? 'Менструация: добавьте продукты с железом.' : day<=14 ? 'Фолликулярная фаза: пик энергии.' : 'Лютеиновая фаза: держите норму белка.';
+}
+
+function calcGoal(){
+  const s = document.getElementById('p-sex').value, w = Number(document.getElementById('p-w').value);
+  const h = Number(document.getElementById('p-h').value), a = Number(document.getElementById('p-a').value);
+  const g = Number(document.getElementById('p-goal').value);
+  const bmr = 10*w + 6.25*h - 5*a + (s==='m'?5:-161);
+  state.goal = Math.max(1200, Math.round(bmr*1.35 + g));
+  save(); goTab('diary', document.querySelector('.nav-btn'));
+}
+
+render();
+</script>
+</body>
+</html>
